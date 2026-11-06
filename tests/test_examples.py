@@ -62,8 +62,15 @@ def test_live_config_reproduces_examples_too(tmp_store, clients):
     assert config_store.config_hash(again) == config_store.config_hash(cfg)
 
 
-@pytest.mark.parametrize("optimizer", ["milp"])
-def test_milp_is_a_stub(full_run, optimizer):
-    from engine.optimizers import get_optimizer
-    with pytest.raises(NotImplementedError):
-        get_optimizer(optimizer).solve(full_run.inp)
+def test_milp_full_dataset(initial_cfg, clients):
+    """J. Reina's model on the 100k clients: zero violations, at least the baseline value, within time."""
+    t = time.perf_counter()
+    out = pipeline.run(initial_cfg, clients, "milp")
+    assert time.perf_counter() - t < 120
+    m = out.metrics
+    assert out.result.status == "optimo"
+    assert m["violaciones"] == 0
+    assert m["valor_esperado"] >= BASELINE["valor_esperado"]
+    for c, u in m["uso_capacidad"].items():
+        assert u["usado"] <= u["cupo"], c
+    assert out.result.duals and set(out.result.duals["capacity"]) == set(out.inp.channels)

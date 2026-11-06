@@ -35,8 +35,9 @@ def test_banner_only_with_unapplied_changes(app):
 
 
 def test_run_button_executes_and_applies(app):
-    milp_ok = [o for o in app.selectbox[0].options if "construcción" in o]
-    assert milp_ok, "MILP debe aparecer como en construcción"
+    opts = app.selectbox[0].options
+    assert any("MILP" in o for o in opts), "MILP debe aparecer en el selector"
+    assert not any("construcción" in o for o in opts), "MILP ya está implementado"
     app.session_state["draft_config"].set_param("canal.umbral_score_canal", "0.3")
     app.button[0].click().run()
     assert not app.exception, app.exception
