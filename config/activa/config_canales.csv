@@ -1,0 +1,5 @@
+id,nombre,columna_score,capacidad,max_productos,umbral_score,columna_autorizacion,orden_preferencia,activo
+asesor,Asesor,score_canal_asesor,2500,1,,,4,1
+whatsapp,Whatsapp,score_canal_whatsapp,15000,2,,,1,1
+correo,Correo,score_canal_correo,30000,2,,,2,1
+sms,Sms,score_canal_sms,40000,2,,,3,1
